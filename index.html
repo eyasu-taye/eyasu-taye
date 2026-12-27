@@ -432,27 +432,184 @@ navToggle.addEventListener('click',()=>{
 
     </script>
     <script>
-        function downloadCV() {
-           document.getElementById("perinfo").style.display = "block";
-<!--          const element = document.body; // or document.getElementById("cv-root")-->
-              const element = document.getElementById("cv-root");
+        async function downloadCV(event) {
+          if (event) event.preventDefault();
+
+          const source = document.getElementById("cv-root");
+          if (!source || typeof html2pdf === "undefined") {
+            window.print();
+            return;
+          }
+
+          // Export a clean, print-focused copy. The website's dark theme and
+          // interactive styling remain untouched; only this temporary copy is restyled.
+          const exportRoot = source.cloneNode(true);
+          exportRoot.id = "pdf-export-root";
+
+          const pdfHeader = document.createElement("header");
+          pdfHeader.className = "pdf-cv-header";
+          pdfHeader.innerHTML = `
+            <h1>Eyasu Taye</h1>
+            <p class="pdf-headline">DevOps &amp; Site Reliability Engineer | System Engineering | Telecom &amp; Data Platforms</p>
+            <p class="pdf-contact">+251-707-845706</p>
+          `;
+          exportRoot.insertBefore(pdfHeader, exportRoot.firstChild);
+
+          const pdfStyle = document.createElement("style");
+          pdfStyle.textContent = `
+            #pdf-export-root, #pdf-export-root * {
+              box-sizing: border-box !important;
+              color: #202938 !important;
+              font-family: Arial, Helvetica, sans-serif !important;
+              text-shadow: none !important;
+              box-shadow: none !important;
+              background-image: none !important;
+            }
+            #pdf-export-root {
+              width: 100% !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              background: #ffffff !important;
+              font-size: 9.5pt !important;
+              line-height: 1.42 !important;
+            }
+            #pdf-export-root .pdf-cv-header {
+              display: block !important;
+              margin: 0 0 18px !important;
+              padding: 0 0 13px !important;
+              border-bottom: 2px solid #183b5b !important;
+              text-align: left !important;
+              background: #ffffff !important;
+            }
+            #pdf-export-root .pdf-cv-header h1 {
+              margin: 0 0 4px !important;
+              font-size: 25pt !important;
+              line-height: 1.15 !important;
+              color: #123451 !important;
+            }
+            #pdf-export-root .pdf-cv-header p {
+              margin: 3px 0 !important;
+              font-size: 9pt !important;
+            }
+            #pdf-export-root .pdf-cv-header .pdf-headline {
+              font-weight: bold !important;
+              color: #315a78 !important;
+            }
+            #pdf-export-root .pdf-cv-header .pdf-contact {
+              color: #596579 !important;
+            }
+            #pdf-export-root .card {
+              display: block !important;
+              margin: 0 0 13px !important;
+              padding: 0 0 9px !important;
+              border: 0 !important;
+              border-bottom: 1px solid #d9e0e7 !important;
+              border-radius: 0 !important;
+              background: #ffffff !important;
+              break-inside: auto !important;
+              page-break-inside: auto !important;
+            }
+            #pdf-export-root h2 {
+              margin: 0 0 8px !important;
+              padding: 0 0 4px !important;
+              border-bottom: 1px solid #9aafc1 !important;
+              color: #123f60 !important;
+              font-size: 14pt !important;
+              line-height: 1.2 !important;
+              break-after: avoid !important;
+              page-break-after: avoid !important;
+            }
+            #pdf-export-root h3 {
+              margin: 8px 0 4px !important;
+              color: #214e70 !important;
+              font-size: 10.5pt !important;
+              break-after: avoid !important;
+              page-break-after: avoid !important;
+            }
+            #pdf-export-root p {
+              margin: 4px 0 7px !important;
+            }
+            #pdf-export-root ul, #pdf-export-root ol {
+              margin: 4px 0 8px 17px !important;
+              padding: 0 !important;
+            }
+            #pdf-export-root li {
+              margin: 0 0 3px !important;
+              padding: 0 !important;
+            }
+            #pdf-export-root .project {
+              display: block !important;
+              margin: 0 0 11px !important;
+              padding: 0 0 0 9px !important;
+              border-left: 2px solid #8ba6ba !important;
+              break-inside: avoid !important;
+              page-break-inside: avoid !important;
+            }
+            #pdf-export-root .project-details {
+              display: block !important;
+            }
+            #pdf-export-root .badges {
+              margin: 4px 0 7px !important;
+            }
+            #pdf-export-root .badges span {
+              display: inline-block !important;
+              margin: 2px 3px 2px 0 !important;
+              padding: 2px 5px !important;
+              border: 1px solid #c5d1dc !important;
+              border-radius: 3px !important;
+              background: #f3f6f8 !important;
+              color: #263b4d !important;
+              font-size: 8pt !important;
+            }
+            #pdf-export-root .diagram {
+              margin: 5px 0 8px !important;
+              padding: 7px !important;
+              border: 1px solid #cbd5df !important;
+              border-radius: 3px !important;
+              background: #f6f8fa !important;
+              color: #34495e !important;
+              font-size: 8pt !important;
+            }
+            #pdf-export-root a {
+              color: #174f78 !important;
+              text-decoration: none !important;
+            }
+            #pdf-export-root svg, #pdf-export-root button,
+            #pdf-export-root .nav-toggle, #pdf-export-root .pentagon-label {
+              display: none !important;
+            }
+            #pdf-export-root * {
+              animation: none !important;
+              transition: none !important;
+            }
+          `;
+
+          const mount = document.createElement("div");
+          mount.style.cssText = "position:fixed;left:-10000px;top:0;width:760px;background:#fff;z-index:-1;";
+          mount.appendChild(pdfStyle);
+          mount.appendChild(exportRoot);
+          document.body.appendChild(mount);
+
           const options = {
-            margin:       0.5,
-            filename:     'Eyasu_Taye_CV.pdf',
-            image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  {
+            margin: [0.48, 0.52, 0.55, 0.52],
+            filename: "Eyasu_Taye_Professional_CV.pdf",
+            image: { type: "jpeg", quality: 0.98 },
+            html2canvas: {
               scale: 2,
               useCORS: true,
-              scrollY: 0
+              backgroundColor: "#ffffff",
+              scrollY: 0,
+              logging: false
             },
-            jsPDF:        {
-              unit: 'in',
-              format: 'a4',
-              orientation: 'portrait'
-            }
+            jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
+            pagebreak: { mode: ["css", "legacy"], avoid: [".project"] }
           };
 
-          html2pdf().set(options).from(element).save();
+          try {
+            await html2pdf().set(options).from(exportRoot).save();
+          } finally {
+            mount.remove();
+          }
         }
     </script>
 
@@ -474,7 +631,7 @@ navToggle.addEventListener('click',()=>{
             <li><a href="#projects">Projects</a></li>
             <li><a href="#experience">Experience</a></li>
             <li><a href="#design-philosophy">How I Design Systems</a></li>
-            <li><a href="#download" onclick="downloadCV()"> Download CV </a> </li>
+            <li><a href="#download" onclick="downloadCV(event)">Download PDF CV</a></li>
 
         </ul>
         <button class="nav-toggle">☰</button>
@@ -525,22 +682,25 @@ navToggle.addEventListener('click',()=>{
         <div class="card" id="profile">
             <h2>Professional Profile</h2>
             <p>
-                DevOps, Site Reliability and Systems Engineering professional with 9+ years of experience
-                across telecommunications, enterprise applications, research environments and national
-                data-centre infrastructure. Experienced in operating business-critical production services
-                and engineering cloud-native delivery platforms on Kubernetes.
+                Technology and Systems Engineering professional with 9+ years of experience across
+                telecommunications, enterprise integration, business applications, data platforms, cloud
+                infrastructure, research environments and national data-centre operations. Combines software
+                and API development, telecom systems integration, Big Data pipelines, business-facing solution
+                delivery, DevOps and Site Reliability Engineering.
             </p>
             <p>
-                Hands-on experience with GitOps-oriented CI/CD architecture using Git, Argo Events,
-                Argo Workflows, kpack, Harbor, Argo CD Image Updater and Argo CD; container platforms;
-                hybrid infrastructure; observability; automation; and production incident management.
-                Combines infrastructure and application engineering experience to improve deployment
-                repeatability, service availability, operational visibility and recovery.
+                Experienced in developing REST APIs and microservices; integrating CVM, VAS, charging,
+                mediation, NCC, TIBCO and downstream Big Data environments; building campaign and customer
+                engagement workflows; and engineering cloud-native delivery platforms using GitOps, Kubernetes,
+                kpack, Harbor and Argo CD. Brings a business-oriented approach to requirements analysis,
+                solution development, stakeholder coordination and the reliability of revenue-sensitive services.
             </p>
             <div class="badges">
                 <span>Cloud-Native DevOps</span><span>Site Reliability Engineering</span>
                 <span>GitOps</span><span>Kubernetes</span><span>Hybrid Infrastructure</span>
                 <span>CI/CD Automation</span><span>Production Operations</span>
+                <span>API &amp; Enterprise Integration</span><span>Telecom &amp; VAS</span>
+                <span>Big Data Integration</span><span>Business Solution Delivery</span>
             </div>
         </div>
 
@@ -564,12 +724,12 @@ navToggle.addEventListener('click',()=>{
                 <span>Git</span><span>GitLab CI/CD</span><span>GitHub Actions</span>
                 <span>Argo Events</span><span>Argo Workflows</span><span>Argo CD</span>
                 <span>Argo CD Image Updater</span><span>kpack</span><span>Harbor</span>
-                <span>GitOps</span><span>Release Automation</span>
+                <span>GitOps</span><span>Release Automation</span><span>Business Cloud Infrastructure</span>
             </div>
             <div class="badges">
                 <span>Kubernetes</span><span>Tanzu Kubernetes</span><span>Docker</span>
                 <span>containerd</span><span>Helm</span><span>Envoy</span><span>Contour</span>
-                <span>Container Buildpacks</span><span>Microservices</span>
+                <span>Container Buildpacks</span><span>Microservices</span><span>Hybrid / Private Cloud</span>
             </div>
             <div class="badges">
                 <span>Prometheus</span><span>Grafana</span><span>Elasticsearch</span>
@@ -587,6 +747,7 @@ navToggle.addEventListener('click',()=>{
                 <span>Spring Boot</span><span>FastAPI</span><span>REST APIs</span>
                 <span>Kafka</span><span>Redis</span><span>Oracle</span><span>MariaDB</span>
                 <span>MongoDB</span><span>Apache NiFi</span><span>Hadoop HDFS</span>
+                <span>Elasticsearch</span><span>CDR / EDR Data Flows</span>
             </div>
         </div>
 
@@ -604,7 +765,10 @@ navToggle.addEventListener('click',()=>{
                     <li>Build automation using Python, Bash and application-level tooling to reduce repetitive operational work and improve execution consistency.</li>
                     <li>Support platform observability through Prometheus, Grafana and centralized application logging; investigate incidents, trace service dependencies and perform root-cause analysis.</li>
                     <li>Contribute to reliable release and deployment practices for business-critical services, with attention to controlled changes, service health and recovery.</li>
-                    <li>Work with CVM, Digital Channels, Business, Marketing, Care and managed-service stakeholders to translate operational requirements into technical solutions.</li>
+                    <li>Work with CVM, Digital Channels, Business, Marketing, Care and managed-service stakeholders to translate business requirements and campaign opportunities into technical solutions and delivery plans.</li>
+                    <li>Contribute to business-facing solution development for customer engagement, bundle campaigns, agent-assisted journeys, offer acceptance and purchase flows, aligning API behaviour and operational controls with business rules.</li>
+                    <li>Develop and support campaign eligibility and purchase-validation workflows, including category-based bundle eligibility, customer re-contact windows, purchase-history checks, concurrency controls and Kafka/Oracle state updates.</li>
+                    <li>Integrate campaign and service workflows with enterprise systems and downstream platforms, including API-based interfaces, Kafka messaging, TIBCO-routed paths and Big Data destinations where applicable.</li>
                 </ul>
                 <div class="diagram">
                     Git / CI-CD → Container Build → Harbor → Kubernetes → CVM Microservices
@@ -621,6 +785,7 @@ navToggle.addEventListener('click',()=>{
                     <li>Use Prometheus and Grafana to improve operational visibility into service and cluster health and support proactive investigation.</li>
                     <li>Support Nokia Mediation data pipelines and trace CDR/EDR flows from upstream network and charging systems through mediation components to downstream platforms.</li>
                     <li>Investigate data transport and loading issues across downstream environments and maintain operational continuity of VNF-based mediation services.</li>
+                    <li>Trace telecom data flows across charging, mediation and downstream consumers, including RAFM, DWH, BI and Big Data environments; support integration-path verification involving TIBCO and NCC-connected systems.</li>
                     <li>Develop Bash and Python utilities to accelerate incident tracing, automate repeatable checks and reduce manual investigation effort.</li>
                 </ul>
                 <div class="diagram">
@@ -720,6 +885,72 @@ navToggle.addEventListener('click',()=>{
                 </ul>
             </div>
 
+            <div class="project telecom api data sre">
+                <h3>CVM Campaign, VAS &amp; Agent-Assisted Bundle Management</h3>
+                <p><strong>Technologies:</strong> Python, FastAPI, REST APIs, Oracle, Kafka, Kubernetes, Redis</p>
+                <ul>
+                    <li>Developed and supported API-driven campaign workflows for customer and agent-assisted bundle purchase journeys, including eligibility checks and purchase validation.</li>
+                    <li>Implemented category-based eligibility logic so a customer can remain eligible for a category when at least one bundle in that category is eligible, while preventing registration when all applicable bundles are ineligible.</li>
+                    <li>Applied customer re-contact windows, recent-purchase validation, concurrency protection and database-backed checks to reduce duplicate or conflicting campaign registrations.</li>
+                    <li>Connected campaign decisions to Kafka-based downstream processing and Oracle persistence, keeping API responses, campaign state and operational records aligned.</li>
+                    <li>Supported revenue and customer-value initiatives through configurable campaign rules, bundle categories and agent-facing service integration.</li>
+                </ul>
+            </div>
+
+            <div class="project telecom api sre devops">
+                <h3>J4U Offer Acceptance, Purchase APIs &amp; Configuration Services</h3>
+                <p><strong>Technologies:</strong> Java 17, Spring Boot, REST APIs, Redis, Kubernetes, Spring Cloud Config, GitLab, kpack</p>
+                <ul>
+                    <li>Worked on offer acceptance and purchase service APIs supporting a customer-facing, revenue-sensitive J4U journey.</li>
+                    <li>Supported service endpoints, Redis-backed offer attributes, callback handling, Kubernetes deployment configuration and health/readiness validation.</li>
+                    <li>Developed and investigated centralized configuration delivery for Spring Boot services, including Git-backed configuration, encrypted properties and Kubernetes Secret-based configuration options.</li>
+                    <li>Used the service as a reliability and release-governance use case for controlled CI/CD, observable deployments and minimizing customer transaction disruption.</li>
+                </ul>
+            </div>
+
+            <div class="project telecom data api">
+                <h3>Telecom Mediation, TIBCO &amp; Big Data Integration</h3>
+                <p><strong>Technologies:</strong> Nokia Mediation, CDR/EDR, TIBCO integration paths, DWH, RAFM, BI, Big Data</p>
+                <ul>
+                    <li>Supported end-to-end tracing of CDR/EDR data from upstream network and charging systems through mediation components to downstream enterprise consumers.</li>
+                    <li>Investigated data transport, routing and loading issues affecting downstream RAFM, data warehouse, BI and Big Data environments.</li>
+                    <li>Performed integration-path checks involving TIBCO-routed requests and Big Data destinations as part of production/UAT verification and troubleshooting.</li>
+                    <li>Worked across telecom platform and downstream data teams to support continuity and integrity of operational data flows.</li>
+                </ul>
+            </div>
+
+            <div class="project telecom api system">
+                <h3>NCC &amp; Telecom Enterprise Systems Integration</h3>
+                <p><strong>Focus:</strong> Telecom operational systems, API-based integration, service coordination and downstream data flows</p>
+                <ul>
+                    <li>Supported NCC-related integration and operational coordination within the wider telecom systems landscape, working across relevant application and operations touchpoints.</li>
+                    <li>Worked across application, charging, mediation and downstream integration touchpoints, supporting issue investigation and service continuity.</li>
+                    <li>Applied API and messaging-oriented integration practices to connect business applications with enterprise telecom platforms.</li>
+                </ul>
+            </div>
+
+            <div class="project devops sre system">
+                <h3>Business Cloud Infrastructure &amp; Cloud-Native Enablement</h3>
+                <p><strong>Technologies:</strong> Kubernetes, Tanzu, VMware, GitOps, kpack, Harbor, Argo CD, Linux, virtualization and enterprise storage</p>
+                <ul>
+                    <li>Worked on a dedicated infrastructure Kubernetes cluster as the foundation for cloud-native application delivery and shared platform capabilities.</li>
+                    <li>Contributed to platform architecture and onboarding practices for application teams, including ticket-based access and deployment onboarding.</li>
+                    <li>Connected application build, image publication and GitOps deployment workflows while retaining the existing Argo Events and Argo CD platform components.</li>
+                    <li>Applied hybrid infrastructure experience across virtualization, compute, storage, operating systems and container platforms to support business application hosting.</li>
+                </ul>
+            </div>
+
+            <div class="project api data devops">
+                <h3>Enterprise API Development &amp; Big Data Platform Integration</h3>
+                <p><strong>Technologies:</strong> Spring Boot, Laravel, APISIX, REST APIs, Apache NiFi, Hadoop HDFS, Elasticsearch</p>
+                <ul>
+                    <li>Developed backend services and REST APIs for government, enterprise and data-oriented applications.</li>
+                    <li>Designed and implemented an APISIX API gateway on Kubernetes and Spring Boot services for cross-platform routing and integration at Mesobe OneShop Center.</li>
+                    <li>Built and supported data ingestion and processing workflows using Apache NiFi and Hadoop HDFS, with Elasticsearch-based search and analytics.</li>
+                    <li>Connected application services with data platforms to support reporting, analytics and downstream business use cases.</li>
+                </ul>
+            </div>
+
             <div class="project devops sre data">
                 <h3>National Data Center Monitoring &amp; Reporting System</h3>
                 <p><strong>Technologies:</strong> Python, MySQL, Prometheus, Grafana</p>
@@ -749,6 +980,19 @@ navToggle.addEventListener('click',()=>{
             </div>
         </section>
 
+        <!-- ================= Business Development & Solution Delivery ================= -->
+        <div class="card" id="business-development">
+            <h2>Business Development, Solution Design &amp; Stakeholder Delivery</h2>
+            <ul>
+                <li><strong>Business-to-technology translation:</strong> work with business, CVM, marketing, digital-channel, care and operations stakeholders to convert customer and campaign needs into API workflows, system rules and deployable services.</li>
+                <li><strong>Revenue and customer-value solutions:</strong> contribute to J4U offer acceptance and purchase services, bundle campaigns, VAS-related customer journeys and agent-assisted campaign processes.</li>
+                <li><strong>Solution shaping:</strong> support technical analysis of business requirements, integration dependencies, operational constraints and implementation options across telecom and enterprise platforms.</li>
+                <li><strong>Cross-platform coordination:</strong> work across application teams, charging and mediation operations, TIBCO-routed integration paths, Big Data consumers and infrastructure/platform teams.</li>
+                <li><strong>Service reliability as business value:</strong> connect deployment controls, observability, incident response and recovery readiness to customer experience, transaction continuity and revenue protection.</li>
+            </ul>
+            <p class="small">Specific NCC expansion, named business-development programmes, commercial targets and quantified revenue outcomes have not been stated here because the available project notes do not establish those details.</p>
+        </div>
+
         <!-- ================= Infrastructure & Reliability ================= -->
         <div class="card" id="platform">
             <h2>Infrastructure, Reliability &amp; Operations Exposure</h2>
@@ -759,6 +1003,8 @@ navToggle.addEventListener('click',()=>{
                 <li><strong>Observability:</strong> Prometheus, Grafana, Elasticsearch, Kibana and Fluentd for metrics, dashboards and centralized logs.</li>
                 <li><strong>Resilience and operations:</strong> production support, SLA-driven incident response, root-cause analysis, OS hardening, backup operations and recovery readiness.</li>
                 <li><strong>Automation:</strong> Python, Bash and Go for operational tooling, repeatable checks and process automation.</li>
+                <li><strong>Telecom &amp; enterprise integration:</strong> CVM, VAS and J4U workflows; Nokia charging and mediation data flows; API-based integration; Kafka messaging; TIBCO-routed paths; NCC-related operational integration; DWH, BI and Big Data consumers.</li>
+                <li><strong>Business cloud enablement:</strong> cloud-native infrastructure, shared Kubernetes platform capabilities, application onboarding, deployment governance and hybrid infrastructure operations.</li>
             </ul>
             <p class="small">Terraform, Ansible, CloudFormation, Splunk, formal FinOps ownership and ISO/ITIL certification have not been added as claimed skills because they were not established in the supplied CV.</p>
         </div>
