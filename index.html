@@ -408,130 +408,101 @@ animation:pentagonEdgeFlow 4s linear infinite; /* faster */
 
     </style>
     <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Active navigation links.
         const sections = document.querySelectorAll('section, .card');
-const navLinks = document.querySelectorAll('.nav-links a');
+        const pageNavLinks = document.querySelectorAll('.nav-links a');
 
-window.addEventListener('scroll', () => {
-  let current = '';
-  sections.forEach(sec => {
-    if (pageYOffset >= sec.offsetTop - 120) {
-      current = sec.id;
-    }
-  });
+        function updateActiveNavigation() {
+            let current = '';
+            sections.forEach(function (section) {
+                if (window.pageYOffset >= section.offsetTop - 120) {
+                    current = section.id;
+                }
+            });
+            pageNavLinks.forEach(function (link) {
+                link.classList.toggle(
+                    'active',
+                    link.getAttribute('href') === '#' + current
+                );
+            });
+        }
+        window.addEventListener('scroll', updateActiveNavigation, { passive: true });
+        updateActiveNavigation();
 
-  navLinks.forEach(a => {
-    a.classList.toggle('active', a.getAttribute('href') === `#${current}`);
-  });
-});
+        // Pentagon animation, guarded in case its SVG is absent.
+        const stroke = document.getElementById('pentagonStroke');
+        const edgeColors = ['#22d3ee', '#4ade80', '#facc15', '#fb7185', '#a78bfa'];
 
-    </script>
-    <script>
-        const stroke = document.getElementById("pentagonStroke");
+        if (stroke) {
+            let currentEdge = 0;
+            window.setInterval(function () {
+                stroke.style.stroke = edgeColors[currentEdge];
+                stroke.style.color = edgeColors[currentEdge];
+                currentEdge = (currentEdge + 1) % edgeColors.length;
+            }, 1200);
 
-        /* edge index → color */
-        const edgeColors = [
-          "#22d3ee", // APIs
-          "#4ade80", // DevOps
-          "#facc15", // Data
-          "#fb7185", // Telecom
-          "#a78bfa"  // System
-        ];
+            document.querySelectorAll('.pentagon-label').forEach(function (label, index) {
+                label.addEventListener('mouseenter', function () {
+                    stroke.style.animationPlayState = 'paused';
+                    stroke.style.stroke = edgeColors[index % edgeColors.length];
+                    stroke.style.color = edgeColors[index % edgeColors.length];
+                });
+                label.addEventListener('mouseleave', function () {
+                    stroke.style.animationPlayState = 'running';
+                });
+            });
+        }
 
-        let currentEdge = 0;
-
-        /* Animate color with edge flow */
-        setInterval(() => {
-          stroke.style.stroke = edgeColors[currentEdge];
-          stroke.style.color = edgeColors[currentEdge];
-          currentEdge = (currentEdge + 1) % 5;
-        }, 1200); // syncs with animation speed
-
-        /* Hover sync from labels */
-        document.querySelectorAll(".pentagon-label").forEach((label, i) => {
-          label.addEventListener("mouseenter", () => {
-            stroke.style.animationPlayState = "paused";
-            stroke.style.stroke = edgeColors[i];
-            stroke.style.color = edgeColors[i];
-          });
-
-          label.addEventListener("mouseleave", () => {
-            stroke.style.animationPlayState = "running";
-          });
-        });
-    </script>
-
-    <script>
-        function filterProjects(tag){
-  document.querySelectorAll('.pentagon-label')
-    .forEach(l=>l.classList.toggle('active', l.dataset.filter===tag));
-
-  document.querySelectorAll('.project').forEach(p=>{
-    p.style.display = p.classList.contains(tag) ? 'block' : 'none';
-  });
-}
-
-
-        <script>
-(function () {
-    function initializeMobileNavigation() {
+        // Mobile dropdown.
         const toggleButton = document.querySelector('.nav-toggle');
-        const menu = document.querySelector('.nav-links');
+        const menu = document.querySelector('#primary-navigation');
 
-        if (!toggleButton || !menu) return;
-
-        function closeMenu() {
-            menu.classList.remove('show');
-            toggleButton.setAttribute('aria-expanded', 'false');
-            toggleButton.setAttribute('aria-label', 'Open navigation menu');
-            toggleButton.textContent = '☰';
-        }
-
-        function toggleMenu() {
-            const isOpen = menu.classList.toggle('show');
-
-            toggleButton.setAttribute('aria-expanded', String(isOpen));
-            toggleButton.setAttribute(
-                'aria-label',
-                isOpen ? 'Close navigation menu' : 'Open navigation menu'
-            );
-
-            toggleButton.textContent = isOpen ? '✕' : '☰';
-        }
-
-        toggleButton.addEventListener('click', toggleMenu);
-
-        // Close the menu after selecting a navigation link.
-        menu.querySelectorAll('a').forEach(function (link) {
-            link.addEventListener('click', closeMenu);
-        });
-
-        // Close the menu when Escape is pressed.
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') {
-                closeMenu();
+        if (toggleButton && menu) {
+            function closeMenu() {
+                menu.classList.remove('show');
+                toggleButton.setAttribute('aria-expanded', 'false');
+                toggleButton.setAttribute('aria-label', 'Open navigation menu');
+                toggleButton.textContent = '☰';
             }
-        });
 
-        // Reset the menu when returning to desktop width.
-        window.addEventListener('resize', function () {
-            if (window.innerWidth > 768) {
-                closeMenu();
+            function toggleMenu() {
+                const isOpen = !menu.classList.contains('show');
+                menu.classList.toggle('show', isOpen);
+                toggleButton.setAttribute('aria-expanded', String(isOpen));
+                toggleButton.setAttribute(
+                    'aria-label',
+                    isOpen ? 'Close navigation menu' : 'Open navigation menu'
+                );
+                toggleButton.textContent = isOpen ? '✕' : '☰';
             }
+
+            toggleButton.addEventListener('click', toggleMenu);
+            menu.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', closeMenu);
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') closeMenu();
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 768) closeMenu();
+            });
+        }
+    });
+
+    // Preserve project filtering.
+    function filterProjects(tag) {
+        document.querySelectorAll('.pentagon-label').forEach(function (label) {
+            label.classList.toggle('active', label.dataset.filter === tag);
+        });
+        document.querySelectorAll('.project').forEach(function (project) {
+            project.style.display = project.classList.contains(tag) ? 'block' : 'none';
         });
     }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener(
-            'DOMContentLoaded',
-            initializeMobileNavigation
-        );
-    } else {
-        initializeMobileNavigation();
-    }
-})();
-</script>
-
     </script>
+
     <script>
         async function downloadCV(event) {
           if (event) event.preventDefault();
