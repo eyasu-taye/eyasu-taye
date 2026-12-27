@@ -222,7 +222,7 @@
 }
 
 /* RESPONSIVE */
-@media(max-width:768px){
+/* @media(max-width:768px){
   .nav-links{
     display:none;
     flex-direction:column;
@@ -240,7 +240,55 @@
   .nav-toggle{
     display:block;
   }
-}
+} */
+@media(max-width:768px) {
+
+    .nav-container {
+        position: relative;
+    }
+
+    .nav-links {
+        display: none;
+        flex-direction: column;
+        gap: 15px;
+
+        position: absolute;
+        top: 100%;
+        right: 10px;
+
+        width: min(260px, calc(100vw - 40px));
+        box-sizing: border-box;
+
+        background: #020617;
+        border: 1px solid rgba(56,189,248,.3);
+        border-radius: 8px;
+        padding: 16px;
+
+        z-index: 101;
+        box-shadow: 0 10px 25px rgba(0,0,0,.4);
+    }
+
+    .nav-links.show {
+        display: flex;
+    }
+
+    .nav-links li {
+        width: 100%;
+    }
+
+    .nav-links li a {
+        display: block;
+        padding: 8px 5px;
+    }
+
+    .nav-toggle {
+        display: block;
+        min-width: 44px;
+        min-height: 44px;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+} 
         .pentagon-edge-anim{
   position:absolute;
   inset:0;
@@ -423,12 +471,65 @@ window.addEventListener('scroll', () => {
 }
 
 
-        const navToggle = document.querySelector('.nav-toggle');
-const navLinks = document.querySelector('.nav-links');
+        <script>
+(function () {
+    function initializeMobileNavigation() {
+        const toggleButton = document.querySelector('.nav-toggle');
+        const menu = document.querySelector('.nav-links');
 
-navToggle.addEventListener('click',()=>{
-  navLinks.classList.toggle('show');
-});
+        if (!toggleButton || !menu) return;
+
+        function closeMenu() {
+            menu.classList.remove('show');
+            toggleButton.setAttribute('aria-expanded', 'false');
+            toggleButton.setAttribute('aria-label', 'Open navigation menu');
+            toggleButton.textContent = '☰';
+        }
+
+        function toggleMenu() {
+            const isOpen = menu.classList.toggle('show');
+
+            toggleButton.setAttribute('aria-expanded', String(isOpen));
+            toggleButton.setAttribute(
+                'aria-label',
+                isOpen ? 'Close navigation menu' : 'Open navigation menu'
+            );
+
+            toggleButton.textContent = isOpen ? '✕' : '☰';
+        }
+
+        toggleButton.addEventListener('click', toggleMenu);
+
+        // Close the menu after selecting a navigation link.
+        menu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', closeMenu);
+        });
+
+        // Close the menu when Escape is pressed.
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeMenu();
+            }
+        });
+
+        // Reset the menu when returning to desktop width.
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 768) {
+                closeMenu();
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener(
+            'DOMContentLoaded',
+            initializeMobileNavigation
+        );
+    } else {
+        initializeMobileNavigation();
+    }
+})();
+</script>
 
     </script>
     <script>
@@ -624,7 +725,7 @@ navToggle.addEventListener('click',()=>{
 <nav id="main-nav">
     <div class="nav-container">
         <div class="nav-logo">Eyasu Taye | +251-707-845706</div>
-        <ul class="nav-links">
+        <ul class="nav-links" id="primary-navigation">
             <li><a href="#impact-overview">Impact</a></li>
             <li><a href="#edu">Education</a></li>
             <li><a href="#skills">Skills</a></li>
@@ -635,7 +736,14 @@ navToggle.addEventListener('click',()=>{
             <li><a href="#download" onclick="downloadCV(event)">Download PDF CV</a></li>
 
         </ul>
-        <button class="nav-toggle">☰</button>
+        <button
+    type="button"
+    class="nav-toggle"
+    aria-label="Open navigation menu"
+    aria-expanded="false"
+    aria-controls="primary-navigation">
+    ☰
+</button>
     </div>
 </nav>
 
