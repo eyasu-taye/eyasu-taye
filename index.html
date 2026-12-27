@@ -629,6 +629,7 @@ navToggle.addEventListener('click',()=>{
             <li><a href="#edu">Education</a></li>
             <li><a href="#skills">Skills</a></li>
             <li><a href="#projects">Projects</a></li>
+            <li><a href="#iac-security">IaC &amp; Security</a></li>
             <li><a href="#experience">Experience</a></li>
             <li><a href="#design-philosophy">How I Design Systems</a></li>
             <li><a href="#download" onclick="downloadCV(event)">Download PDF CV</a></li>
@@ -724,6 +725,7 @@ navToggle.addEventListener('click',()=>{
                 <span>Git</span><span>GitLab CI/CD</span><span>GitHub Actions</span>
                 <span>Argo Events</span><span>Argo Workflows</span><span>Argo CD</span>
                 <span>Argo CD Image Updater</span><span>kpack</span><span>Harbor</span>
+                <span>Helm Charts</span><span>Terraform</span><span>Ansible</span><span>CloudFormation</span>
                 <span>GitOps</span><span>Release Automation</span><span>Business Cloud Infrastructure</span>
             </div>
             <div class="badges">
@@ -992,6 +994,68 @@ navToggle.addEventListener('click',()=>{
             </ul>
             <p class="small">Specific NCC expansion, named business-development programmes, commercial targets and quantified revenue outcomes have not been stated here because the available project notes do not establish those details.</p>
         </div>
+
+        <!-- ================= IaC, Helm & Secure Delivery ================= -->
+        <section class="card" id="iac-security">
+            <h2>Infrastructure as Code, Helm &amp; Platform Automation</h2>
+            <div class="project devops sre system">
+                <h3>Infrastructure as Code &amp; Configuration Automation</h3>
+                <ul>
+                    <li><strong>Infrastructure as Code:</strong> design infrastructure definitions and repeatable provisioning workflows using declarative IaC practices, with Terraform, Ansible and AWS CloudFormation as applicable tools for managing infrastructure lifecycle and configuration.</li>
+                    <li><strong>Reusable infrastructure definitions:</strong> structure infrastructure configuration into reusable modules, templates, variables and environment-specific parameters to improve consistency and make infrastructure changes reviewable and repeatable.</li>
+                    <li><strong>Configuration management:</strong> automate operating-system configuration, package installation, application prerequisites and routine administration through playbook- and role-based automation patterns.</li>
+                    <li><strong>Environment standardization:</strong> promote consistent configuration across development, UAT and production, reduce configuration drift, and apply controlled change practices for infrastructure and platform updates.</li>
+                    <li><strong>Hybrid infrastructure:</strong> apply data-centre experience across VMware and Huawei virtualization, compute, storage, Linux and Kubernetes environments when planning and operating business application platforms.</li>
+                </ul>
+                <p class="small">Tool-specific implementation claims should reflect the environments and IaC tools personally used; retain Terraform, Ansible and CloudFormation as hands-on skills only where you can demonstrate practical delivery.</p>
+            </div>
+            <div class="project devops sre system">
+                <h3>Kubernetes Deployment Engineering &amp; Helm Chart Development</h3>
+                <ul>
+                    <li>Package Kubernetes applications using reusable Helm chart structures, separating deployment templates from environment-specific configuration.</li>
+                    <li>Define and maintain chart templates and <code>values.yaml</code> settings for container images, replicas, environment variables, ConfigMaps, Secrets references, Services, ingress routes and application ports.</li>
+                    <li>Parameterize resource requests and limits, health probes, service accounts and deployment strategies to support consistent workload configuration and operational readiness.</li>
+                    <li>Use environment-specific values files and controlled overrides to promote the same application chart through development, UAT and production with minimal configuration duplication.</li>
+                    <li>Apply Helm release and upgrade practices, chart versioning and template validation to make Kubernetes application deployments repeatable and easier to troubleshoot.</li>
+                    <li>Align Helm-managed manifests with GitOps delivery practices, keeping deployment configuration version-controlled and supporting synchronization through Argo CD.</li>
+                    <li>Integrate chart-based application deployment with the wider cloud-native platform, including Kubernetes namespaces, RBAC, service accounts, Harbor images, kpack builds, Envoy/Contour routing and platform policy requirements.</li>
+                </ul>
+            </div>
+            <div class="project devops sre api">
+                <h3>CI/CD, GitOps &amp; Deployment Governance</h3>
+                <ul>
+                    <li>Design delivery workflows that connect source control, automated build execution, container image publication and Git-based deployment configuration.</li>
+                    <li>Work with Argo Events, Argo Workflows, kpack and Harbor for event-driven build and image publication patterns, with Argo CD and GitOps configuration supporting Kubernetes deployment reconciliation.</li>
+                    <li>Promote controlled releases through reviewable Git changes, environment-specific configuration, deployment validation, health checks and rollback-aware operational practices.</li>
+                    <li>Apply platform governance through namespace boundaries, service-account permissions, RBAC, resource requests and limits, approved image registries and workload security settings.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="card" id="secure-code-cleanup">
+            <h2>Code Security, Git Repository Cleanup &amp; Secure Delivery</h2>
+            <div class="project devops api system">
+                <h3>Git History Sanitization &amp; Credential Exposure Remediation</h3>
+                <ul>
+                    <li>Review source-code repositories and Git history to identify accidentally committed credentials, passwords, API tokens, private keys, certificates and sensitive configuration values.</li>
+                    <li>Use <strong>git-filter-repo</strong> to rewrite affected repository history and remove identified sensitive material from historical commits as part of repository security cleanup.</li>
+                    <li>Coordinate the remediation workflow around exposed secrets, including credential rotation or revocation, replacement of affected configuration and validation that sensitive values are no longer present in the cleaned repository history.</li>
+                    <li>Automate and coordinate cleanup across multiple GitLab repositories using repository inventories and controlled execution, with push operations and remote updates handled deliberately.</li>
+                    <li>Address GitLab repository governance constraints, including protected branches, force-push permissions, access-token scopes, remote synchronization and coordination with repository owners.</li>
+                    <li>Reinforce secure configuration practices by keeping credentials out of source code and using appropriate secret-management mechanisms such as Kubernetes Secrets and protected CI/CD variables.</li>
+                </ul>
+            </div>
+            <div class="project devops sre system">
+                <h3>Application, Container &amp; Pipeline Security Practices</h3>
+                <ul>
+                    <li>Promote secure application configuration by separating secrets from application code and managing environment-specific configuration outside source repositories.</li>
+                    <li>Apply least-privilege access principles to Kubernetes service accounts and RBAC permissions, and use approved container registries and controlled image references.</li>
+                    <li>Include or plan appropriate CI/CD security checks such as secret detection, dependency vulnerability review, container image scanning and deployment policy validation where supported by the platform.</li>
+                    <li>Manage TLS trust requirements and CA certificate configuration for secure communication between applications, GitLab and internal enterprise services.</li>
+                    <li>Use protected branches, code review, controlled repository changes and deployment verification to strengthen software delivery governance.</li>
+                </ul>
+            </div>
+        </section>
 
         <!-- ================= Infrastructure & Reliability ================= -->
         <div class="card" id="platform">
